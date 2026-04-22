@@ -18,17 +18,21 @@ app.post('/', async (req, res) => {
           inputs: [text],
           target_language_code: 'ml-IN',
           speaker: 'meera',
-          model: 'bulbul:v1',
-          pitch: 0,
-          pace: 1.0,
-          loudness: 1.5
+          model: 'bulbul:v1'
         })
       }
     );
     const data = await response.json();
-    const audio = Buffer.from(data.audios[0], 'base64');
-    res.set('Content-Type', 'audio/wav');
-    res.send(audio);
+    console.log('Sarvam response:', JSON.stringify(data));
+    
+    if(data.audios && data.audios[0]) {
+      const audio = Buffer.from(data.audios[0], 'base64');
+      res.set('Content-Type', 'audio/wav');
+      res.send(audio);
+    } else {
+      console.error('Unexpected response:', data);
+      res.status(500).json({error: 'No audio', data});
+    }
   } catch(err) {
     console.error(err);
     res.status(500).json({error: err.message});
